@@ -763,7 +763,9 @@ if resultats is not None and not resultats.empty:
     compagnie = str(row.get('entreprise_proprietaire', '')).strip().replace('nan', '')
     localisation_siege = f"{prov}" + (f" ({pays})" if pays else "") if prov else pays or "Non spécifié"
 
-    if "québec" in prov.lower():
+    usine_check = str(row.get('lieu_usine', '')).lower()
+    if ("québec" in usine_check or "quebec" in usine_check or ", qc" in usine_check or "(qc)" in usine_check) and "ontario" not in usine_check:
+
         import base64
         import os
 

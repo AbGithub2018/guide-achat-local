@@ -762,7 +762,9 @@ if resultats is not None and not resultats.empty:
     localisation_siege = f"{prov}" + (f" ({pays})" if pays else "") if prov else pays or "Non spécifié"
 
     usine_check = str(row.get('lieu_usine', '')).lower()
-    if ("québec" in usine_check or "quebec" in usine_check or ", qc" in usine_check or "(qc)" in usine_check) and "ontario" not in usine_check:
+    prov_check = prov.lower().replace('é', 'e').rstrip('.')
+    if (prov_check in ['quebec', 'qc'] or "québec" in usine_check or "quebec" in usine_check or ", qc" in usine_check or "(qc)" in usine_check) and "ontario" not in usine_check:
+
 
         import base64
         import os
@@ -843,9 +845,10 @@ if resultats is not None and not resultats.empty:
 
     # Déclencheur corrigé : vérifie que le LIEU DE FABRICATION est au Québec (et exclut l'Ontario)
     est_fabrique_quebec = (
-        ("québec" in usine_min or "quebec" in usine_min or ", qc" in usine_min or "(qc)" in usine_min)
+        (prov.lower().replace('é', 'e').rstrip('.') in ['quebec', 'qc'] or "québec" in usine_min or "quebec" in usine_min or ", qc" in usine_min or "(qc)" in usine_min)
         and "ontario" not in usine_min
     )
+
 
     if est_fabrique_quebec:
         nom_entreprise_locale = "Usine au Québec"
@@ -871,10 +874,12 @@ if resultats is not None and not resultats.empty:
                     nom_entreprise_locale = parties[0].strip(' .')
                     region_fabrication = parties[1].strip(' .')
 
-            # Cas C : Autre format sans virgule
+            # Cas C : Autre format sans virgule (ex: "Martinville")
             else:
-                nom_entreprise_locale = usine_brute
-                region_fabrication = "Québec"
+                nom_entreprise_locale = "Usine au Québec"
+                region_fabrication = f"{usine_brute}, Québec"
+
+
 
 
         # 2. Extraction du nombre d'emplois approximatifs au Québec (colonne Z)

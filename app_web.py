@@ -851,7 +851,7 @@ if resultats is not None and not resultats.empty:
 
 
     if est_fabrique_quebec:
-        nom_entreprise_locale = "Usine au Québec"
+        nom_entreprise_locale = compagnie if compagnie else "Usine au Québec"
         region_fabrication = "Québec"
 
         if usine_brute:
@@ -868,16 +868,17 @@ if resultats is not None and not resultats.empty:
             elif ',' in usine_brute:
                 parties = [p.strip() for p in usine_brute.split(',', 1)]
                 if parties[1].lower() in ['québec', 'quebec', 'qc', 'québec (canada)', 'quebec (canada)']:
-                    nom_entreprise_locale = "Usine au Québec"
+                    nom_entreprise_locale = compagnie if compagnie else "Usine au Québec"
                     region_fabrication = usine_brute
                 else:
                     nom_entreprise_locale = parties[0].strip(' .')
                     region_fabrication = parties[1].strip(' .')
 
-            # Cas C : Autre format sans virgule (ex: "Martinville")
+            # Cas C : Autre format sans virgule (ex: "Martinville", "Saint-Esprit")
             else:
-                nom_entreprise_locale = "Usine au Québec"
+                nom_entreprise_locale = compagnie if compagnie else "Usine au Québec"
                 region_fabrication = f"{usine_brute}, Québec"
+
 
 
 

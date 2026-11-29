@@ -832,24 +832,27 @@ if resultats is not None and not resultats.empty:
 
 
 
-       # Par défaut, la boîte reste vide si la colonne G n'indique pas "Québec"
+    # Par défaut, la boîte reste vide si la fabrication n'est pas au Québec
     boite_entreprise_html = ""
 
-    # Déclencheur : la colonne G (entreprise_province_etat, stockée dans 'prov') contient "québec"
-    if "québec" in prov.lower() or "quebec" in prov.lower():
-        
-        # 1. Récupération de l'usine et de la ville dans la colonne D (lieu_usine)
-        usine_brute = str(row.get('lieu_usine', '')).strip().replace('nan', '')
-        if not usine_brute:
-            usine_brute = str(row.get('usine_principale', '')).strip().replace('nan', '')
+    # 1. Récupération de l'usine et de la ville dans la colonne D (lieu_usine)
+    usine_brute = str(row.get('lieu_usine', '')).strip().replace('nan', '')
+    if not usine_brute:
+        usine_brute = str(row.get('usine_principale', '')).strip().replace('nan', '')
+    usine_min = usine_brute.lower()
 
+    # Déclencheur corrigé : vérifie que le LIEU DE FABRICATION est au Québec (et exclut l'Ontario)
+    est_fabrique_quebec = (
+        ("québec" in usine_min or "quebec" in usine_min or ", qc" in usine_min or "(qc)" in usine_min)
+        and "ontario" not in usine_min
+    )
+
+    if est_fabrique_quebec:
         nom_entreprise_locale = "Usine au Québec"
         region_fabrication = "Québec"
 
         if usine_brute:
-            usine_min = usine_brute.lower()
-            
-            # Cas A : Phrase avec "situé à" (ex: "Aliments Clic Inc. est situé à Laval (Québec")
+            # Cas A : Phrase avec "situé à" (ex: "Aliments Clic Inc. est situé à Laval (Québec)")
             if "situé à" in usine_min or "situe a" in usine_min:
                 morceaux = re.split(r',?\s*(?:est\s+)?situ[ée]\s+[àa]\s+', usine_brute, maxsplit=1, flags=re.IGNORECASE)
                 if len(morceaux) == 2:
@@ -858,20 +861,21 @@ if resultats is not None and not resultats.empty:
                 else:
                     nom_entreprise_locale = usine_brute
 
-            # Cas B : Séparation standard par virgule (ex: "Biscuits Leclerc Ltée, Saint-Augustin-de-Desmaures, QC")
+            # Cas B : Séparation standard par virgule (ex: "Biscuits Leclerc, Lévis, QC" vs "Laval, Québec")
             elif ',' in usine_brute:
                 parties = [p.strip() for p in usine_brute.split(',', 1)]
-                if parties[0].lower() in ['québec', 'quebec', 'qc']:
+                if parties[1].lower() in ['québec', 'quebec', 'qc', 'québec (canada)', 'quebec (canada)']:
                     nom_entreprise_locale = "Usine au Québec"
                     region_fabrication = usine_brute
                 else:
                     nom_entreprise_locale = parties[0].strip(' .')
                     region_fabrication = parties[1].strip(' .')
 
-            # Cas C : Autre format sans virgule (ex: "Multiples usines sous contrat (Canada)")
+            # Cas C : Autre format sans virgule
             else:
                 nom_entreprise_locale = usine_brute
                 region_fabrication = "Québec"
+
 
         # 2. Extraction du nombre d'emplois approximatifs au Québec (colonne Z)
         chiffre_nettoye = 0

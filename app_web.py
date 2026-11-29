@@ -918,9 +918,8 @@ if resultats is not None and not resultats.empty:
         </div>
         """
 
-
     usine_affiche = str(row.get('lieu_usine', '')).strip().replace('nan', '') or str(row.get('usine_principale', '')).strip().replace('nan', '') or "Non répertorié"
-    proprietaire_affiche = compagnie if compagnie else "Non répertorié"
+    proprietaire_affiche = str(row.get('entreprise_proprietaire', '')).strip().replace('nan', '') or "Non répertorié"
 
     bloc_identite_html = f"""
     <div style="background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 10px; padding: 18px; margin: 15px 0; display: flex; flex-wrap: wrap; gap: 15px;">

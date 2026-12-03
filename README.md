@@ -1,7 +1,3 @@
-#<h1 align="center">⚜ Mon Guide d'Achat Local : Origine & Propriété</h1>
- #<h1 align="center">  + Planificateur Anti-Inflation 🍁</h1>
-#* **👉 **[Lancer l'application en ligne : achatquebec.streamlit.app](https://achatquebec.streamlit.app)**
-
 
 Une **initiative citoyenne bénévole, indépendante et sans but lucratif** destinée à aider les consommateurs québécois à identifier l'origine des produits de consommation, à soutenir l'économie locale; « L'application vous permet de visualiser la création d'emplois au Québec grâce à vos achats locaux. », et avec le Planificateur Anti-Inflation, vous pourrez choisir et planifier vos achats sous les bannières de votre région.
 ---

@@ -13,3 +13,4 @@ numpy
 pillow
 rapidocr_onnxruntime
 python-barcode
+streamlit-js-eval

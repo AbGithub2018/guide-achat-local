@@ -741,9 +741,12 @@ with col_gauche:
                     if src and src.upper() != str(mag).upper():
                         mention_match = f" [🤝 Égaler {src}]"
                         concurrents_a_montrer.add(src.upper())
+                    upc_val = str(row_exp.get("upc", "")).strip()
+                    mention_upc = f" | UPC: {upc_val}" if upc_val and upc_val not in ["", "None", "nan", "N/A"] else ""
                     lignes_export.append(
-                        f"   {etat} {row_exp['quantite']}x {row_exp['produit']}{mention_match} - {row_exp['Sous-total']:.2f} $"
+                        f"   {etat} {row_exp['quantite']}x {row_exp['produit']}{mention_match}{mention_upc} - {row_exp['Sous-total']:.2f} $"
                     )
+
 
             lignes_export.append("\n" + "=" * 42)
             lignes_export.append(f"TOTAL ESTIMÉ (taxes incl.) : {total_final:.2f} $")

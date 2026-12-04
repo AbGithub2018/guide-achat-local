@@ -43,13 +43,13 @@ if "panier_achats" not in st.session_state:
 # 2. Chargement automatique depuis le navigateur (localStorage)
 if "panier_charge_du_navigateur" not in st.session_state:
     panier_sauvegarde = streamlit_js_eval(
-        js_expressions="localStorage.getItem('guide_achat_panier')",
+        js_expressions="localStorage.getItem('guide_achat_panier') || '[]'",
         key="charger_panier_ls",
     )
     if panier_sauvegarde is not None:
         try:
             donnees_chargees = json.loads(panier_sauvegarde)
-            if isinstance(donnees_chargees, list):
+            if isinstance(donnees_chargees, list) and len(donnees_chargees) > 0:
                 st.session_state["panier_achats"] = donnees_chargees
         except Exception:
             pass

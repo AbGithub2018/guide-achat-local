@@ -33,6 +33,28 @@ st.set_page_config(
     page_icon="🍎",
     layout="wide",
 )
+import json
+from streamlit_js_eval import streamlit_js_eval
+
+# 1. Initialisation du panier
+if "panier_achats" not in st.session_state:
+    st.session_state["panier_achats"] = []
+
+# 2. Chargement automatique depuis le navigateur (localStorage)
+if "panier_charge_du_navigateur" not in st.session_state:
+    panier_sauvegarde = streamlit_js_eval(
+        js_expressions="localStorage.getItem('guide_achat_panier')",
+        key="charger_panier_ls",
+    )
+    if panier_sauvegarde is not None:
+        try:
+            donnees_chargees = json.loads(panier_sauvegarde)
+            if isinstance(donnees_chargees, list):
+                st.session_state["panier_achats"] = donnees_chargees
+        except Exception:
+            pass
+        st.session_state["panier_charge_du_navigateur"] = True
+        st.rerun()
 
 if "panier_achats" not in st.session_state:
     st.session_state["panier_achats"] = []
@@ -1117,3 +1139,12 @@ with col_droite:
             st.warning(
                 "⏳ Le fichier des spéciaux de la semaine (`circulaires_qc.csv`) n'est pas encore disponible dans le dossier."
             )
+
+# Sauvegarde automatique du panier dans le navigateur à chaque modification
+if st.session_state.get("panier_charge_du_navigateur", False):
+    panier_json = json.dumps(st.session_state["panier_achats"], ensure_ascii=False)
+    panier_json_safe = panier_json.replace("\\", "\\\\").replace("'", "\\'")
+    streamlit_js_eval(
+        js_expressions=f"localStorage.setItem('guide_achat_panier', '{panier_json_safe}')",
+        key=f"sauver_panier_{hash(panier_json)}",
+    )

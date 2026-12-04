@@ -493,8 +493,6 @@ with st.expander("💡 Mode d'emploi rapide : Comment utiliser l'outil en 3 éta
         """
     )
 
-col_gauche, col_droite = st.columns(...) # <-- Votre ligne existante juste en dessous
-
 col_gauche, col_droite = st.columns([1.0, 1.0])
 
 with col_gauche:

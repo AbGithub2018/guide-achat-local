@@ -803,6 +803,131 @@ with col_gauche:
                 if st.button("🗑️ Tout effacer", use_container_width=True):
                     st.session_state["panier_achats"] = []
                     st.rerun()
+            # --- GÉNÉRATION DE LA PAGE INTERACTIVE 100% HORS-LIGNE ---
+            items_init_json = json.dumps(
+                [
+                    {
+                        "magasin": str(r["magasin"]),
+                        "produit": str(r["produit"]),
+                        "upc": str(r.get("upc", "")).strip(),
+                        "quantite": int(r["quantite"]),
+                        "prix": float(r["prix"]),
+                        "achete": bool(r["achete"]),
+                    }
+                    for _, r in df_panier.iterrows()
+                ],
+                ensure_ascii=False,
+            )
+
+            html_hors_ligne = f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma Liste d'Épicerie (Hors-ligne)</title>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F3F4F6; margin: 0; padding: 15px; color: #1F2937; }}
+  .header {{ background: #1E3A8A; color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; }}
+  .total-box {{ background: #FEF2F2; border: 2px dashed #EF4444; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 15px; }}
+  .total-val {{ color: #DC2626; font-size: 28px; font-weight: 900; font-family: monospace; }}
+  .add-box {{ background: white; padding: 12px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; }}
+  .add-box input {{ padding: 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 16px; }}
+  .add-box button {{ background: #10B981; color: white; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; font-size: 16px; flex: 1; cursor: pointer; }}
+  .item {{ background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }}
+  .item.done {{ opacity: 0.5; text-decoration: line-through; background: #E5E7EB; }}
+  .item-left {{ display: flex; align-items: center; gap: 10px; flex: 1; }}
+  input[type="checkbox"] {{ width: 22px; height: 22px; cursor: pointer; }}
+  .upc {{ font-size: 12px; color: #6B7280; font-family: monospace; }}
+  .mag {{ font-size: 11px; background: #DBEAFE; color: #1E40AF; padding: 2px 6px; border-radius: 4px; font-weight: bold; }}
+</style>
+</head>
+<body>
+  <div class="header">
+    <h2 style="margin:0; font-size:20px;">🛒 Ma Liste (Mode Hors-Ligne)</h2>
+    <small>Fonctionne sans réseau en magasin</small>
+  </div>
+
+  <div class="total-box">
+    <div style="font-size:12px; font-weight:bold; color:#991B1B;">TOTAL ESTIMÉ (AVEC TAXES ~15%)</div>
+    <div class="total-val" id="totalAffichage">0.00 $</div>
+  </div>
+
+  <div class="add-box">
+    <input type="text" id="newNom" placeholder="Ajouter un article imprévu..." style="flex: 2; min-width: 150px;">
+    <input type="number" id="newQte" value="1" min="1" style="width: 55px;">
+    <input type="number" id="newPrix" placeholder="Prix $" step="0.01" style="width: 85px;">
+    <button onclick="ajouterArticle()">+ Ajouter</button>
+  </div>
+
+  <div id="listeContainer"></div>
+
+<script>
+  const STORAGE_KEY = "liste_hors_ligne_" + "{datetime.now().strftime('%Y%m%d_%H%M')}";
+  let articles = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {items_init_json};
+
+  function sauvegarder() {{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+    afficher();
+  }}
+
+  function toggleItem(index) {{
+    articles[index].achete = !articles[index].achete;
+    sauvegarder();
+  }}
+
+  function ajouterArticle() {{
+    const nom = document.getElementById("newNom").value.trim();
+    const qte = parseInt(document.getElementById("newQte").value) || 1;
+    const prix = parseFloat(document.getElementById("newPrix").value) || 0;
+    if (!nom) return;
+    articles.unshift({{ magasin: "AJOUT MAGASIN", produit: nom, upc: "", quantite: qte, prix: prix, achete: false }});
+    document.getElementById("newNom").value = "";
+    document.getElementById("newPrix").value = "";
+    document.getElementById("newQte").value = "1";
+    sauvegarder();
+  }}
+
+  function afficher() {{
+    const container = document.getElementById("listeContainer");
+    container.innerHTML = "";
+    let sousTotal = 0;
+
+    articles.forEach((art, idx) => {{
+      sousTotal += art.prix * art.quantite;
+      const div = document.createElement("div");
+      div.className = "item" + (art.achete ? " done" : "");
+      const upcHtml = art.upc ? `<div class="upc">UPC: ${{art.upc}}</div>` : "";
+      div.innerHTML = `
+        <div class="item-left" onclick="toggleItem(${{idx}})">
+          <input type="checkbox" ${{art.achete ? "checked" : ""}}>
+          <div>
+            <span class="mag">${{art.magasin}}</span>
+            <div style="font-weight:600; margin-top:3px;">${{art.quantite}}x ${{art.produit}}</div>
+            ${{upcHtml}}
+          </div>
+        </div>
+        <div style="font-weight:bold; white-space:nowrap; margin-left:8px;">${{(art.prix * art.quantite).toFixed(2)}} $</div>
+      `;
+      container.appendChild(div);
+    }});
+
+    const totalAvecTaxes = sousTotal * 1.14975;
+    document.getElementById("totalAffichage").innerText = totalAvecTaxes.toFixed(2) + " $";
+  }}
+
+  afficher();
+</script>
+</body>
+</html>"""
+
+            st.download_button(
+                "📴 Ouvrir / Télécharger la liste interactive hors-ligne (.html)",
+                data=html_hors_ligne,
+                file_name=f"ma_liste_magasin_{datetime.now().strftime('%Y-%m-%d')}.html",
+                mime="text/html",
+                use_container_width=True,
+            )
+
 
             with st.expander("📋 Copier la liste en 1 clic (Notes / SMS)", expanded=False):
                 st.code(texte_export, language=None)

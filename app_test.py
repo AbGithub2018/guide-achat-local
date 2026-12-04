@@ -493,7 +493,28 @@ with st.expander("💡 Mode d'emploi rapide : Comment utiliser l'outil en 3 éta
         """
     )
 
-col_gauche, col_droite = st.columns([1.0, 1.0])
+# Détection automatique de l'écran mobile (< 768px)
+largeur_ecran = streamlit_js_eval(js_expressions="window.innerWidth", key="detect_width")
+est_mobile_auto = (largeur_ecran is not None and largeur_ecran < 768)
+
+mode_mobile = st.toggle(
+    "📱 Mode Mobile (Onglets Rabais / Panier)",
+    value=est_mobile_auto,
+    help="Active l'affichage par onglets sur téléphone pour éviter de trop défiler."
+)
+
+nb_articles = sum(item.get("quantite", 1) for item in st.session_state.get("panier_achats", []))
+
+if mode_mobile:
+    # Sur téléphone : 2 onglets clairs en haut de l'écran
+    col_droite, col_gauche = st.tabs([
+        "🏷️ Chercher des rabais",
+        f"🛒 Ma liste ({nb_articles})"
+    ])
+else:
+    # Sur ordinateur : vos 2 colonnes côte à côte habituelles
+    col_gauche, col_droite = st.columns([1.0, 1.0])
+
 
 with col_gauche:
     with st.container(border=True):

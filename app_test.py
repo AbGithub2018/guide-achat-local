@@ -482,6 +482,18 @@ with st.container(key="bloc_fiche_aubaines"):
             afficher_generateur_fiche(df_valides_fiche)
         else:
             afficher_generateur_fiche(None)
+with st.expander("💡 Mode d'emploi rapide : Comment utiliser l'outil en 3 étapes", expanded=False):
+    st.markdown(
+        """
+        **1. 🏠 À la maison (avec Internet) :** Parcourez les rabais des circulaires et cliquez sur **« + Ajouter »** pour bâtir votre panier. Votre total (avec taxes) et vos économies se calculent en direct *(votre liste reste sauvegardée même si vous fermez la page)*.
+        
+        **2. 📲 Avant de partir au magasin :** Cliquez sur **« 📴 Ouvrir / Télécharger la liste interactive hors-ligne (.html) »** sous votre panier pour enregistrer votre liste sur votre téléphone.
+        
+        **3. 🛒 Dans les allées et à la caisse (100 % hors-ligne) :** Ouvrez le fichier téléchargé dans votre téléphone. Même sans signal cellulaire, vous pouvez **cocher vos articles**, **ajouter des imprévus** avec calcul automatique du total, et **montrer les codes UPC / circulaires** pour égaler les prix (*Price Match*).
+        """
+    )
+
+col_gauche, col_droite = st.columns(...) # <-- Votre ligne existante juste en dessous
 
 col_gauche, col_droite = st.columns([1.0, 1.0])
 

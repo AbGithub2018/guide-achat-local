@@ -345,9 +345,6 @@ if 'entreprise_province_etat' in df_filtre.columns:
 st.sidebar.markdown("---")
 st.sidebar.markdown("<style>[data-testid='stSidebar'] label p { font-size: 16px !important; font-weight: bold !important; color: #1E3A8A !important; }</style>", unsafe_allow_html=True)
 
-categorie_choisie = st.sidebar.selectbox("Filtrer par catégorie d'aliments :", options=list(CATEGORIES_PROJET.keys()), index=0)
-sous_cat_disponibles = CATEGORIES_PROJET[categorie_choisie]
-sous_categorie_choisie = st.sidebar.selectbox("Filtrer par sous-catégorie :", options=sous_cat_disponibles, index=0)
 with open("logo_quebec.png", "rb") as image_file:
     encoded_string = base64.b64encode(image_file.read()).decode()
 

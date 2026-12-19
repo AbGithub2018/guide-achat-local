@@ -201,7 +201,8 @@ def charger_donnees():
         for col in ['categorie', 'categorie_maitresse', 'sous_categorie_maitresse']:
             if col not in df_initial.columns:
                 df_initial[col] = ""
-            df_initial[col] = df_initial[col].replace(['nan', 'None', 'NaN'], '').str.strip()
+            df_initial[col] = df_initial[col].replace(['nan', 'None', 'NaN'], '').str.strip().str.capitalize()
+
 
         if 'nom' in df_initial.columns:
             masque_vide = (df_initial['categorie'] == "") & (df_initial['categorie_maitresse'] == "")

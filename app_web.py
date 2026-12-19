@@ -344,6 +344,18 @@ if 'entreprise_province_etat' in df_filtre.columns:
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("<style>[data-testid='stSidebar'] label p { font-size: 16px !important; font-weight: bold !important; color: #1E3A8A !important; }</style>", unsafe_allow_html=True)
+liste_cat = ["Toutes les catégories"] + sorted([c for c in df_filtre['categorie'].unique() if c != ""])
+categorie_choisie = st.sidebar.selectbox("1. Filtrer par catégorie :", options=liste_cat, index=0)
+
+df_temp_cat = df_filtre[df_filtre['categorie'] == categorie_choisie] if categorie_choisie != "Toutes les catégories" else df_filtre
+
+liste_cat_maitresse = ["Toutes les catégories maîtresses"] + sorted([c for c in df_temp_cat['categorie_maitresse'].unique() if c != ""])
+categorie_maitresse_choisie = st.sidebar.selectbox("2. Filtrer par catégorie maîtresse :", options=liste_cat_maitresse, index=0)
+
+df_temp_sous = df_temp_cat[df_temp_cat['categorie_maitresse'] == categorie_maitresse_choisie] if categorie_maitresse_choisie != "Toutes les catégories maîtresses" else df_temp_cat
+
+liste_sous_cat = ["Toutes les sous-catégories"] + sorted([c for c in df_temp_sous['sous_categorie_maitresse'].unique() if c != ""])
+sous_categorie_choisie = st.sidebar.selectbox("3. Filtrer par sous-catégorie :", options=liste_sous_cat, index=0)
 
 with open("logo_quebec.png", "rb") as image_file:
     encoded_string = base64.b64encode(image_file.read()).decode()

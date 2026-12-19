@@ -200,13 +200,20 @@ def charger_donnees():
             df_initial['entreprise_proprietaire'] = df_initial['entreprise_proprietaire'].apply(epurer_nom_entreprise)
 
 
+        # On nettoie les colonnes existantes du Google Sheet
+        for col in ['categorie', 'categorie_maitresse', 'sous_categorie_maitresse']:
+            if col not in df_initial.columns:
+                df_initial[col] = ""
+            df_initial[col] = df_initial[col].replace(['nan', 'None', 'NaN'], '').str.strip()
+
+        # On ne devine la catégorie QUE si la ligne est vide dans votre Google Sheet
         if 'nom' in df_initial.columns:
-            triage_initial = df_initial['nom'].apply(deviner_categorie)
-            df_initial['categorie_maitresse'] = [c[0] if isinstance(c, tuple) else "Épicerie salée et Garde-manger" for c in triage_initial]
-            df_initial['sous_categorie_maitresse'] = [c[1] if isinstance(c, tuple) else "Toutes les sous-catégories" for c in triage_initial]
-        else:
-            df_initial['categorie_maitresse'] = "Épicerie salée et Garde-manger"
-            df_initial['sous_categorie_maitresse'] = "Toutes les sous-catégories"
+            masque_vide = df_initial['categorie_maitresse'] == ""
+            if masque_vide.any():
+                triage_secours = df_initial.loc[masque_vide, 'nom'].apply(deviner_categorie)
+                df_initial.loc[masque_vide, 'categorie_maitresse'] = [c[0] if isinstance(c, tuple) else "Épicerie salée et Garde-manger" for c in triage_secours]
+                df_initial.loc[masque_vide, 'sous_categorie_maitresse'] = [c[1] if isinstance(c, tuple) else "Toutes les sous-catégories" for c in triage_secours]
+
 
         return df_initial
     except Exception as e:

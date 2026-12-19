@@ -461,17 +461,13 @@ if saisie_net and saisie_net.strip() not in ["", "****"]:
                 df_filtre = pd.DataFrame(columns=df.columns)
 
 if 'saisie_net' not in locals() or not saisie_net or saisie_net.strip() in ["", "****"]:
-    if categorie_choisie != "Toutes les catégories" and not df_filtre.empty and "categorie_maitresse" in df_filtre.columns:
-        df_filtre = df_filtre[df_filtre["categorie_maitresse"] == categorie_choisie]
+    if not df_filtre.empty:
+        if categorie_choisie != "Toutes les catégories":
+            df_filtre = df_filtre[df_filtre["categorie"] == categorie_choisie]
+        if categorie_maitresse_choisie != "Toutes les catégories maîtresses":
+            df_filtre = df_filtre[df_filtre["categorie_maitresse"] == categorie_maitresse_choisie]
         if sous_categorie_choisie != "Toutes les sous-catégories":
-            choix_clean = str(sous_categorie_choisie).lower()
-            if "boissons" in choix_clean or "amande" in choix_clean:
-                df_filtre = df_filtre[df_filtre["sous_categorie_maitresse"].str.lower().str.contains("amande|soya|avoine|végétales|vegetales", na=False)]
-            else:
-                racine_choix = str(sous_categorie_choisie)[:15].lower().strip()
-                df_filtre["_SubShort"] = df_filtre["sous_categorie_maitresse"].str.lower().str[:15].str.strip()
-                df_filtre = df_filtre[df_filtre["_SubShort"] == racine_choix]
-                df_filtre = df_filtre.drop(columns=["_SubShort"])
+            df_filtre = df_filtre[df_filtre["sous_categorie_maitresse"] == sous_categorie_choisie]
 
 if st.session_state.get('filtre_origine_rapide') == "Quebec" and 'entreprise_province_etat' in df_filtre.columns:
     df_filtre = df_filtre[df_filtre['entreprise_province_etat'].str.lower().str.contains('québec|quebec', na=False)]

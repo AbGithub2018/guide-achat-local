@@ -189,7 +189,7 @@ def charger_donnees():
                 'Colombie Britanique': 'Colombie-Britannique'
             })
 
-                if 'entreprise_proprietaire' in df_initial.columns:
+        if 'entreprise_proprietaire' in df_initial.columns:
             def epurer_nom_entreprise(nom):
                 if pd.isna(nom) or str(nom).lower() in ['nan', 'none', '']:
                     return ""

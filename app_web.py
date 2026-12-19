@@ -189,9 +189,7 @@ def charger_donnees():
                 'Colombie Britanique': 'Colombie-Britannique'
             })
 
-
-
-        if 'entreprise_proprietaire' in df_initial.columns:
+                if 'entreprise_proprietaire' in df_initial.columns:
             def epurer_nom_entreprise(nom):
                 if pd.isna(nom) or str(nom).lower() in ['nan', 'none', '']:
                     return ""
@@ -199,23 +197,21 @@ def charger_donnees():
 
             df_initial['entreprise_proprietaire'] = df_initial['entreprise_proprietaire'].apply(epurer_nom_entreprise)
 
-
-        # On nettoie les colonnes existantes du Google Sheet
+        # 👇 AJOUTEZ VOTRE BLOC ICI (juste au-dessus de if 'nom' in df_initial.columns:)
         for col in ['categorie', 'categorie_maitresse', 'sous_categorie_maitresse']:
             if col not in df_initial.columns:
                 df_initial[col] = ""
             df_initial[col] = df_initial[col].replace(['nan', 'None', 'NaN'], '').str.strip()
 
-        # On ne devine la catégorie QUE si la ligne est vide dans votre Google Sheet
         if 'nom' in df_initial.columns:
-            masque_vide = df_initial['categorie_maitresse'] == ""
+            masque_vide = (df_initial['categorie'] == "") & (df_initial['categorie_maitresse'] == "")
             if masque_vide.any():
                 triage_secours = df_initial.loc[masque_vide, 'nom'].apply(deviner_categorie)
-                df_initial.loc[masque_vide, 'categorie_maitresse'] = [c[0] if isinstance(c, tuple) else "Épicerie salée et Garde-manger" for c in triage_secours]
-                df_initial.loc[masque_vide, 'sous_categorie_maitresse'] = [c[1] if isinstance(c, tuple) else "Toutes les sous-catégories" for c in triage_secours]
-
+                df_initial.loc[masque_vide, 'categorie'] = [c[0] if isinstance(c, tuple) else "Épicerie salée et Garde-manger" for c in triage_secours]
+                df_initial.loc[masque_vide, 'categorie_maitresse'] = [c[1] if isinstance(c, tuple) else "" for c in triage_secours]
 
         return df_initial
+
     except Exception as e:
         st.error(f"❌ Erreur de lecture : {e}")
         return pd.DataFrame()

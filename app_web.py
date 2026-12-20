@@ -350,7 +350,7 @@ categorie_choisie = st.sidebar.selectbox("1. Filtrer par catégorie :", options=
 
 df_temp_cat = df_filtre[df_filtre['categorie'] == categorie_choisie] if categorie_choisie != "Toutes les catégories" else df_filtre
 
-liste_cat_maitresse = ["Toutes les catégories maîtresses"] + sorted([c for c in df_temp_cat['categorie_maitresse'].unique() if c != ""])
+liste_cat_maitresse = ["Toutes les catégories maîtresses"] + sorted([str(c) for c in df_temp_cat['categorie_maitresse'].dropna().unique()])
 categorie_maitresse_choisie = st.sidebar.selectbox("2. Filtrer par catégorie maîtresse :", options=liste_cat_maitresse, index=0)
 
 df_temp_sous = df_temp_cat[df_temp_cat['categorie_maitresse'] == categorie_maitresse_choisie] if categorie_maitresse_choisie != "Toutes les catégories maîtresses" else df_temp_cat

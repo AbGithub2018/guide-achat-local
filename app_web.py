@@ -124,7 +124,7 @@ def sauvegarder_historique(df_histoire):
     try:
         conn = st.connection("gsheets", type=GSheetsConnection)
         try:
-            df_existant = conn.read(worksheet="Historique_Prix", ttl=0)
+            df_existant = conn.read(worksheet="Historique_Prix", ttl=300)
         except Exception:
             df_existant = pd.DataFrame(columns=['horodatage', 'code_upc', 'distribution', 'prix', 'source', 'photo'])
         

@@ -355,7 +355,7 @@ categorie_maitresse_choisie = st.sidebar.selectbox("2. Filtrer par catégorie ma
 
 df_temp_sous = df_temp_cat[df_temp_cat['categorie_maitresse'] == categorie_maitresse_choisie] if categorie_maitresse_choisie != "Toutes les catégories maîtresses" else df_temp_cat
 
-liste_sous_cat = ["Toutes les sous-catégories"] + sorted([c for c in df_temp_sous['sous_categorie_maitresse'].unique() if c != ""])
+liste_sous_cat = ["Toutes les sous-catégories"] + sorted([str(c) for c in df_temp_sous['sous_categorie_maitresse'].dropna().unique()])
 sous_categorie_choisie = st.sidebar.selectbox("3. Filtrer par sous-catégorie :", options=liste_sous_cat, index=0)
 
 with open("logo_quebec.png", "rb") as image_file:

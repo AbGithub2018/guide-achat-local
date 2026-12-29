@@ -363,14 +363,12 @@ with open("logo_quebec.png", "rb") as image_file:
 
 logo_html = f'<img src="data:image/png;base64,{encoded_string}" style="height: clamp(30px, 5vw, 46px); width: auto; flex-shrink: 0;" />'
 
-logo_html = f'<img src="data:image/png;base64,{encoded_string}" style="height: clamp(30px, 5vw, 46px); width: auto; flex-shrink: 0;" />'
-
 st.html(f"""
 <div style="text-align: center; margin-bottom: 20px; font-family: sans-serif;">
     <div style="display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 15px); width: 100%;">
         {logo_html}
         <h1 style="color: #003366; font-size: clamp(1.3rem, 4.5vw, 2.5rem); margin: 0; padding: 0; line-height: 1.2;">MON GUIDE D'ACHAT LOCAL</h1>
-        <span style="font-size: clamp(1.3rem, 4.5vw, 2.5rem); flex-shrink: 0;">🍁</span>
+        {logo_html}
     </div>
     <p style="font-size: 19px; font-weight: 600; color: #1e3a8a; margin-top: 8px; margin-bottom: 4px;">
         🏭 Lieu de fabrication &nbsp;•&nbsp; 🏢 Siège social au Canada &nbsp;•&nbsp; 🤝 Propriétaire réel
@@ -378,7 +376,6 @@ st.html(f"""
     <p style="font-size: 16px; color: #475569; margin: 0;">
         Scannez ou recherchez parmi <strong>{f"{len(df):,}".replace(",", " ")} produits</strong> pour savoir d'où viennent vraiment vos aliments
     </p>
-
 </div>
 """)
 
